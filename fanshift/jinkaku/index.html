@@ -77,12 +77,15 @@ footer a{color:#CFE0FF}
 .count{font-weight:900;color:var(--blue-deep)}
 /* 結果 */
 .res-head{background:linear-gradient(160deg,var(--navy),var(--navy2) 60%,var(--blue-deep) 140%);color:#fff;border-radius:var(--radius);padding:30px 24px;text-align:center;box-shadow:var(--shadow)}
-.res-head .k{font-size:15px;color:#CFE0FF;margin:0;font-weight:500}
+.res-head .k{font-size:15px;color:#CFE0FF;margin:0;font-weight:500;line-height:1.8}
 .res-head .faces{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 0 8px}
 .res-head .face{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:var(--radius);padding:16px 22px;min-width:230px}
 .res-head .face small{display:block;color:#CFE0FF;font-size:14px}
 .res-head .face b{display:block;font-size:clamp(28px,5vw,40px);line-height:1.3;color:#fff}
 .res-head .plus{font-size:34px;font-weight:900;color:var(--cta1)}
+.res-head .face.sub{min-width:190px;padding:12px 16px}
+.res-head .face.sub .badge.big{width:96px;height:96px}
+.res-head .face.sub b{font-size:clamp(22px,4vw,30px)}
 .res-head .catch{font-size:clamp(17px,2.6vw,21px);font-weight:700;margin:6px 0 0}
 .sample-band{background:var(--cta1);color:#3a2600;font-weight:900;border-radius:999px;display:inline-block;padding:2px 18px;margin-bottom:10px;font-size:14px}
 .panel{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-top:18px}
@@ -107,9 +110,15 @@ footer a{color:#CFE0FF}
 .center{text-align:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 22px;border-radius:999px;font-size:15px;display:none;z-index:60}
 [hidden]{display:none!important}
+.sheetwrap{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.sheetwrap svg,#printroot svg{display:block;width:100%;height:auto}
+#printroot{display:none}
+@page{size:A4;margin:0}
 @media (max-width:900px){.ring{display:none}}
 @media (max-width:720px){.steps,.tone{grid-template-columns:1fr}.dist{grid-template-columns:6em 1fr 2.8em}}
 @media print{
+  body.ps>*:not(#printroot){display:none!important}
+  body.ps #printroot{display:block}
   .topbar,.noprint,#toast,footer a{display:none!important}
   body{background:#fff;font-size:13px}
   .res-head{background:#fff;color:var(--navy);border:2px solid var(--blue)}
@@ -139,7 +148,7 @@ footer a{color:#CFE0FF}
 
   <section class="blk white"><div class="wrap">
     <h2 class="t">こんな<span>診断結果</span>が出ます</h2>
-    <p class="s">下は、架空の回答で作った見本です。御社の回答で、同じ形のシートがその場で出ます。</p>
+    <p class="s">下は、ルーチェ代表の西村公児が、個人として答えた結果のレポートです。御社の回答でも、同じ形のレポートがその場で1枚出て、画像やPDFで残せます。</p>
     <div id="sampleBox"></div>
   </div></section>
 
@@ -210,6 +219,7 @@ footer a{color:#CFE0FF}
   <p class="foot">運営：株式会社ルーチェ（代表取締役 西村公児）〒104-0061 東京都中央区銀座8-17-5｜お問い合わせ：info@luce.email｜<a href="https://luce-tokyo.github.io/fanshift/">ファンシフト</a>｜<a href="https://luce-consulting.com/company/overview/privacy.html">プライバシーポリシー</a><br>ブランド人格診断は、会社の人格を見立てるための材料です。結果は経営上の成果をお約束するものではありません。</p>
 </div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="printroot"></div>
 
 <script>
 "use strict";
@@ -418,6 +428,103 @@ const CHARA=[
 ];
 function chara(i,cls){return CHARA[i].f().replace("<svg ",'<svg class="'+(cls||"")+'" ');}
 
+/* 結果レポート（sheet.js から build.py が入れます） */
+/* ブランド人格診断の「結果レポート」（A4縦・1240×1754）。build.py がページに入れます。
+   レイアウトは、社外アイデア企画室「顧客との絆デザイン診断」の結果レポートの並びにならい、色と看板はルーチェ。
+   1枚のSVGで描くので、そのまま画像（PNG）にでき、印刷・PDFでも崩れません。 */
+const SH={blue:"#0361FE",deep:"#0035C1",navy:"#001446",sky:"#4DA3FF",ink:"#1A2333",muted:"#5A6B85",line:"#D5E2F5",pale:"#EEF4FD",pale2:"#F6F9FE",yel:"#FFC71E",warm:"#FFF4D6",warmInk:"#8A5A00",font:"'Noto Sans JP','Meiryo UI',Meiryo,'Hiragino Kaku Gothic ProN',sans-serif"};
+/* 12の顔を4つの向きに分ける（マーク／ピアソンの4つの動機の区分。並びは TYPES と同じ番号） */
+const SH_GROUP={ind:[0,1,2],chg:[3,4,5],bel:[6,7,8],stb:[9,10,11]};
+function shEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+/* 全角1・半角0.55で数えて折り返す */
+function shWrap(str,units,maxLines){
+  const out=[];let cur="",w=0;
+  for(const ch of String(str)){const u=/[ -~｡-ﾟ]/.test(ch)?0.55:1;
+    if(w+u>units&&!/[、。」）！？・ー]/.test(ch)){out.push(cur);cur="";w=0;}
+    cur+=ch;w+=u;}
+  if(cur)out.push(cur);
+  if(maxLines&&out.length>maxLines){const cut=out.slice(0,maxLines);cut[maxLines-1]=cut[maxLines-1].slice(0,-1)+"…";return cut;}
+  return out;
+}
+function shText(x,y,str,size,o){o=o||{};return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w||500}" fill="${o.fill||SH.ink}" text-anchor="${o.anchor||"start"}">${shEsc(str)}</text>`;}
+function shPara(x,y,str,size,units,o){o=o||{};const lh=o.lh||Math.round(size*1.55);return shWrap(str,units,o.max).map((l,i)=>shText(x,y+i*lh,l,size,o)).join("");}
+function shChara(i,x,y,w,h){return CHARA[i].f().replace("<svg ",`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);}
+
+/* d = {meta, who, top, second, third, scores[12], max, unit, headline, lead, band,
+        good:{t,b}, care:{t,b}, tone:{t,b}, sub:{t,h,b}, next:{t,h,b}} */
+function reportSheet(d){
+  const T=TYPES,sc=d.scores,mx=d.max,rm=d.rmax||d.max;
+  let g="";
+  /* 1 見出しの帯 */
+  g+=`<rect x="0" y="0" width="1240" height="280" fill="${SH.blue}"/>`;
+  g+=shText(60,128,"ブランド人格診断",66,{w:900,fill:"#fff"})+shText(60,192,"結果レポート",40,{w:900,fill:"#fff"})+shText(60,246,d.meta,21,{fill:"#DCE8FF"});
+  g+=`<circle cx="1080" cy="140" r="112" fill="#fff"/>`+shChara(d.top,952,28,256,224);
+  if(d.band)g+=`<rect x="60" y="24" rx="18" width="${Math.round(d.band.length*21+40)}" height="36" fill="${SH.yel}"/>`+shText(80,49,d.band,20,{w:900,fill:"#3a2600"});
+  /* 2 結論 */
+  g+=shText(60,352,d.headline,d.headline.length>26?34:40,{w:900,fill:SH.navy});
+  g+=shPara(60,398,d.lead,22,41,{fill:SH.muted,max:2});
+  g+=`<circle cx="1110" cy="372" r="72" fill="${SH.pale}"/>`+shChara(d.second,1028,300,164,144);
+  /* 3 いつもの顔と、出方の上位 */
+  g+=`<rect x="40" y="470" rx="28" width="1160" height="300" fill="#fff" stroke="${SH.line}" stroke-width="2"/>`;
+  g+=shChara(d.top,58,492,280,246);
+  g+=shText(350,548,"いつもの顔",28,{fill:SH.muted});
+  g+=shText(346,652,T[d.top].n,T[d.top].n.length>3?72:96,{w:900,fill:SH.navy});
+  g+=shText(350,712,`${sc[d.top]} / ${mx}${d.unit}`,34,{w:700,fill:SH.muted});
+  const rank=sc.map((v,i)=>[v,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||(a[1]===d.top?-1:b[1]===d.top?1:a[1]===d.second?-1:b[1]===d.second?1:a[1]-b[1])).slice(0,5);
+  const y0=rank.length>=5?528:rank.length===4?553:578;
+  rank.forEach((r,k)=>{const y=y0+k*50;
+    g+=shText(650,y+8,T[r[1]].n,23,{w:700});
+    g+=`<rect x="830" y="${y-8}" rx="8" width="250" height="16" fill="${SH.line}"/><rect x="830" y="${y-8}" rx="8" width="${Math.max(8,Math.round(250*Math.min(1,r[0]/rm)))}" height="16" fill="${r[1]===d.top?SH.deep:SH.blue}"/>`;
+    g+=shText(1176,y+8,`${r[0]}/${mx}`,23,{anchor:"end"});});
+  /* 4 左：12の顔の出方 */
+  g+=shText(60,826,d.radarTitle||`12の顔の出方（各${mx}${d.unit}満点）`,24,{w:900,fill:SH.navy});
+  const cx=330,cy=1012,R=128,pt=(i,v)=>{const a=(-90+i*30)*Math.PI/180;return [cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v];};
+  [0.25,0.5,0.75,1].forEach(r=>{g+=`<polygon points="${T.map((_,i)=>pt(i,r).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${SH.line}" stroke-width="1.5"/>`;});
+  T.forEach((t,i)=>{const[x,y]=pt(i,1);g+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${SH.line}" stroke-width="1"/>`;
+    const a=(-90+i*30)*Math.PI/180,co=Math.cos(a),lx=cx+co*(R+18),ly=cy+Math.sin(a)*(R+26)+6,an=Math.abs(co)<0.2?"middle":co>0?"start":"end",hi=i===d.top||i===d.second||i===d.third;
+    g+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="18" text-anchor="${an}" font-weight="${hi?900:500}" fill="${hi?SH.navy:SH.muted}">${shEsc(t.n)}<tspan fill="${SH.deep}" font-weight="700"> ${sc[i]}</tspan></text>`;});
+  g+=`<polygon points="${T.map((_,i)=>pt(i,Math.max(0.04,Math.min(1,sc[i]/rm))).map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="rgba(3,97,254,.20)" stroke="${SH.deep}" stroke-width="3" stroke-linejoin="round"/>`;
+  /* 4 右：人格マップ */
+  const sum=k=>SH_GROUP[k].reduce((a,i)=>a+sc[i],0),ind=sum("ind"),chg=sum("chg"),bel=sum("bel"),stb=sum("stb"),tot=Math.max(1,ind+chg+bel+stb);
+  const mxp=(ind-bel)/tot,myp=(chg-stb)/tot,mx0=740,my0=852,mw=400,mh=280;
+  g+=shText(700,826,"人格マップ",24,{w:900,fill:SH.navy});
+  const qx=mxp>=0?mx0+mw/2:mx0,qy=myp>=0?my0:my0+mh/2;
+  g+=`<rect x="${mx0}" y="${my0}" width="${mw}" height="${mh}" fill="#fff" stroke="${SH.line}" stroke-width="2"/><rect x="${qx}" y="${qy}" width="${mw/2}" height="${mh/2}" fill="${SH.pale}"/>`;
+  g+=`<line x1="${mx0+mw/2}" y1="${my0}" x2="${mx0+mw/2}" y2="${my0+mh}" stroke="${SH.line}" stroke-width="2"/><line x1="${mx0}" y1="${my0+mh/2}" x2="${mx0+mw}" y2="${my0+mh/2}" stroke="${SH.line}" stroke-width="2"/>`;
+  [["巻きこむ",mx0+14,my0+32,"start",mxp<0&&myp>=0],["切りひらく",mx0+mw-14,my0+32,"end",mxp>=0&&myp>=0],["寄りそう",mx0+14,my0+mh-16,"start",mxp<0&&myp<0],["究める",mx0+mw-14,my0+mh-16,"end",mxp>=0&&myp<0]]
+    .forEach(q=>{g+=shText(q[1],q[2],q[0],19,{anchor:q[3],w:q[4]?900:500,fill:q[4]?SH.deep:SH.muted});});
+  const dx=mx0+mw/2+mxp*(mw/2-34),dy=my0+mh/2-myp*(mh/2-44);
+  g+=`<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="13" fill="${SH.yel}" stroke="${SH.navy}" stroke-width="3"/>`+shText(dx,dy+36,d.who,20,{w:900,anchor:"middle",fill:SH.navy});
+  g+=shText(mx0+mw/2,my0+mh+30,"つながり ←　　→ 自立・探究",18,{anchor:"middle",fill:SH.muted});
+  g+=`<text transform="translate(${mx0-14},${my0+mh/2}) rotate(-90)" font-size="18" text-anchor="middle" fill="${SH.muted}">安定 ←　→ 変革</text>`;
+  g+=shText(mx0,my0+mh+62,`自立・探究 ${ind}・つながり ${bel}／変革 ${chg}・安定 ${stb}（${d.unit}の合計）`,17,{fill:SH.muted});
+  /* 5 三つの札 */
+  const card=(x,bg,tc,c)=>{let s=`<rect x="${x}" y="1210" rx="20" width="373" height="264" fill="${bg}"/>`;
+    s+=shText(x+20,1250,c.t,20,{w:900,fill:tc})+shPara(x+20,1288,c.h,23,14.5,{w:700,max:2,lh:32});
+    const n=shWrap(c.h,14.5,2).length;return s+shPara(x+20,1288+n*32+8,c.b,19,17,{fill:SH.muted,max:n>1?4:5,lh:29});};
+  g+=card(40,SH.pale,SH.deep,d.good)+card(433,SH.warm,SH.warmInk,d.care)+card(826,SH.pale2,SH.blue,d.tone);
+  g+=`<rect x="826" y="1210" rx="20" width="373" height="264" fill="none" stroke="${SH.line}" stroke-width="2"/>`;
+  /* 6 下の二枚 */
+  const panel=(x,w,stroke,c,ci,right)=>{let s=`<rect x="${x}" y="1496" rx="22" width="${w}" height="198" fill="#fff" stroke="${stroke}" stroke-width="3"/>`;
+    const tx=right?x+26:x+168,units=right?16.5:17,bu=right?20:21;
+    s+=shChara(ci,right?x+w-158:x+10,1522,150,132);
+    return s+shText(tx,1538,c.t,21,{w:900,fill:stroke})+shPara(tx,1574,c.h,22,units,{w:700,max:2,lh:31})+shPara(tx,1574+shWrap(c.h,units,2).length*31+4,c.b,18,bu,{fill:SH.muted,max:shWrap(c.h,units,2).length>1?2:3,lh:27});};
+  g+=panel(40,570,SH.blue,d.sub,d.second,false)+panel(630,570,SH.navy,d.next,d.third!=null?d.third:d.top,true);
+  /* 7 足元 */
+  g+=`<line x1="40" y1="1716" x2="1200" y2="1716" stroke="${SH.line}" stroke-width="2"/>`;
+  g+=shText(40,1741,"提供：株式会社ルーチェ｜ブランド人格診断",18,{fill:SH.muted})+shText(1200,1741,"luce-tokyo.github.io/fanshift/jinkaku",18,{fill:SH.muted,anchor:"end"});
+  return `<svg class="sheet" viewBox="0 0 1240 1754" xmlns="http://www.w3.org/2000/svg" font-family="${SH.font}" role="img" aria-label="ブランド人格診断の結果レポート。${shEsc(d.headline)}"><rect width="1240" height="1754" fill="#fff"/>${g}</svg>`;
+}
+/* 画像（PNG）にして保存する */
+function sheetPng(svgEl,name){
+  return new Promise((ok,ng)=>{
+    const xml=new XMLSerializer().serializeToString(svgEl),img=new Image();
+    img.onload=()=>{const c=document.createElement("canvas");c.width=1240*2;c.height=1754*2;const g=c.getContext("2d");g.drawImage(img,0,0,c.width,c.height);
+      c.toBlob(b=>{if(!b){ng();return;}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok();},"image/png");};
+    img.onerror=ng;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+  });
+}
+
 /* 結果のあとのご案内先＝ルーチェ「ファンシフト」の案内ページ（2026-12-01 西村さん決定）。空にすると案内文だけを出します */
 const CTA_URL = "https://luce-tokyo.github.io/fanshift/";
 const PICK = 6;
@@ -491,10 +598,74 @@ function sheet(ans,words,sample){
   <div class="panel noprint"><h3>回答コード</h3>
     <p class="note" style="margin:0 0 8px">何人かで答えた結果を重ねるときや、ご相談のときに使います。控えておいてください。</p>
     <textarea class="code" id="codeText" readonly>${enc(ans)}</textarea>
-    <p style="margin:10px 0 0"><button class="btn line small" id="codeCopy">コードをコピーする</button>　<button class="btn line small" id="doPrint">結果を印刷・PDFにする</button></p>
+    <p style="margin:10px 0 0"><button class="btn line small" id="codeCopy">コードをコピーする</button>　<button class="btn line small" id="doPrint">レポートを印刷・PDFにする</button></p>
   </div>`}
   <p class="note" style="margin-top:16px">出典：12のタイプは、ユング心理学の元型の考え方をブランドに応用した12分類（マーク／ピアソン『The Hero and the Outlaw』2001年）にもとづきます。タイプの呼び名・質問・説明文は本診断のために作成したものです。</p>`;
 }
+
+/* ---------- 見本：代表 西村公児が個人として答えた結果（個人向けの8つの質問・2026-12-01 本人の指示で掲載） ---------- */
+function ownerSample(){
+  const P=[
+   {i:1,role:"いつもの顔",n8:3,want:"真実を知り、物事の本質や仕組みを深く理解すること。",good:"表面の情報に流されず、データと論理で本質を見極めます。周りが気づいていない構造の問題に気づき、ハッとする視点を出せます。",care:"分析に完璧を求めて、動きが遅れることがあります。人の感情や、理屈に合わない事情に、冷めた目を向けやすくなります。"},
+   {i:3,role:"もう一つの顔",n8:2,want:"機能していないルールを壊し、現状を打ち破ること。",good:"「昔からこうだから」という思考停止を嫌います。時代に合わなくなった常識に、新しい風を入れる突破力があります。",care:"壊すことそのものが目的になると、周りから孤立したり、ただの批判に見えたりします。"},
+   {i:2,role:"動かす力",n8:3,want:"誰にも縛られない自由と、まだ知らない世界の体験。",good:"裁量と自由がある場で、力を発揮します。",care:"細かく管理される場では、力が出にくくなります。"}
+  ];
+  const bars=P.map(x=>`<div class="nm top">${TYPES[x.i].n}</div><div class="tr ${x.role==="動かす力"?"second":"top"}"><i style="width:${Math.round(x.n8/8*100)}%"></i></div><div class="v">${x.n8}問</div>`).join("");
+  return `
+  <div class="res-head">
+    <span class="sample-band">見本：ルーチェ代表 西村公児の結果です</span>
+    <h3 class="k">個人として答えたときのブランド人格</h3>
+    <div class="faces">
+      <div class="face">${chara(1,"badge big medal")}<small>いつもの顔</small><b>${TYPES[1].n}</b></div>
+      <span class="plus">×</span>
+      <div class="face">${chara(3,"badge big medal")}<small>もう一つの顔</small><b>${TYPES[3].n}</b></div>
+      <span class="plus">＋</span>
+      <div class="face sub">${chara(2,"badge big medal")}<small>動かす力</small><b>${TYPES[2].n}</b></div>
+    </div>
+    <p class="catch">本質を見抜く知性で、古くなった枠組みを塗り替える人</p>
+  </div>
+  <div class="panel"><h3>8つの質問で<span>選ばれた顔</span></h3>
+    <div class="dist">${bars}</div>
+    <p class="note" style="margin:12px 0 0">8問のうち、その顔にあたる答えを選んだ数です。</p>
+  </div>
+  ${P.map(x=>`<div class="panel"><h3>${x.role}：<span>${TYPES[x.i].n}</span></h3>
+    <div class="detail">${chara(x.i,"badge big")}
+      <dl><dt>合言葉</dt><dd>${TYPES[x.i].kw}</dd><dt>核となる欲求</dt><dd>${x.want}</dd><dt>強み</dt><dd>${x.good}</dd><dt>気をつけたいこと</dt><dd>${x.care}</dd></dl>
+    </div></div>`).join("")}
+  <div class="panel"><h3>力が出る<span>場面</span></h3>
+    <p style="margin:0">自由のきく環境で本質を突き止め、それをもとに古い常識を塗り替えていくときに、いちばん力が出ます。</p>
+  </div>
+  <p class="note" style="margin-top:14px">この見本は、代表の西村が個人として、個人向けの8つの質問に答えた結果です。御社の診断では、12の質問と言葉選びから、会社としての顔を「いつもの顔＋添える顔」で見立てます。</p>`;
+}
+
+/* ---------- 結果レポート（1枚）に入れる中身 ---------- */
+function companySheetData(R){
+  const T=TYPES[R.top],U=TYPES[R.second],now=new Date();
+  return {meta:`診断日：${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ｜ 12の質問＋言葉選び ｜ お立場：${role}`,who:"御社",top:R.top,second:R.second,
+    scores:R.rows.map(r=>r.total),max:R.max,unit:"点",
+    headline:`【いつもの顔：${T.n}】×【添える顔：${U.n}】`,
+    lead:`${FACE[R.top].catch}です。添える顔は「${U.n}」。${FACE[R.second].catch}の一面も持っています。`,
+    good:{t:"強み",h:`${T.n}｜${T.kw}`,b:`${T.good}。核となる欲求は「${T.want}」です。`},
+    care:{t:"気をつけたいこと",h:`${T.n}の顔が強く出すぎると`,b:`${T.shadow}。`},
+    tone:{t:"この顔で語るなら",h:"LP・広告では",b:T.lp},
+    sub:{t:"添える顔",h:`${U.n}｜${U.kw}`,b:`${U.good}。`},
+    next:{t:"次の視点",h:"顔は、3つの視点で決まります",b:"競合が空けている顔と、お客様が感じている顔を重ねます。ご案内は「ファンシフト」で。"}};
+}
+/* 見本：代表 西村公児が個人として答えた結果（個人向けの8つの質問・2026-12-01 本人の指示で掲載） */
+function ownerSheetData(){
+  const sc=new Array(12).fill(0);sc[1]=3;sc[3]=2;sc[2]=3;
+  return {band:"見本",meta:"ルーチェ代表 西村公児 ｜ 個人として答えた結果 ｜ 個人向けの8つの質問",who:"西村",top:1,second:3,third:2,
+    scores:sc,max:8,rmax:4,unit:"問",radarTitle:"12の顔の出方（8問のうち選んだ数）",
+    headline:"【賢者】×【革命児】＋動かす力【旅人】",
+    lead:"本質を見抜く知性で、古くなった枠組みを塗り替える人。自由のきく環境で本質を突き止めるときに、いちばん力が出ます。",
+    good:{t:"強み",h:"本質を見極める目",b:"表面の情報に流されず、データと論理で本質を見極めます。周りが気づかない構造の問題に気づけます。"},
+    care:{t:"気をつけたいこと",h:"分析に完璧を求めすぎる",b:"動きが遅れることがあります。人の感情や、理屈に合わない事情に、冷めた目を向けやすくなります。"},
+    tone:{t:"力が出る場面",h:"裁量と自由がある場",b:"細かく管理される場では力が出にくく、任された場で力を発揮します。"},
+    sub:{t:"もう一つの顔",h:"革命児｜変革・打破・解放",b:"「昔からこうだから」という思考停止を嫌い、新しい風を入れます。"},
+    next:{t:"動かす力",h:"旅人｜自由・発見・挑戦",b:"誰にも縛られない自由と、まだ知らない世界の体験を求めます。"}};
+}
+function printSheet(svg){$("#printroot").innerHTML=svg.outerHTML;document.body.classList.add("ps");window.print();}
+window.addEventListener("afterprint",()=>{document.body.classList.remove("ps");});
 
 /* ---------- 画面の切り替え ---------- */
 let ans=[],words=[],qi=0,role="経営者";
@@ -522,14 +693,19 @@ function wState(){
   const ok=words.length===PICK;$("#wDone").disabled=!ok;$("#wDone").style.opacity=ok?"1":".45";
 }
 function showResult(){
-  $("#resBody").innerHTML=sheet(ans,words,false);view("v-r");
+  const R0=score(ans,words);
+  $("#resBody").innerHTML=`<div class="sheetwrap" id="sheetOut">${reportSheet(companySheetData(R0))}</div><p class="center noprint" style="margin:16px 0 4px"><button class="btn" id="sheetPng">レポートを画像で保存する</button>　<button class="btn line" id="sheetPdf">印刷・PDFにする</button></p><h2 class="t" style="margin-top:34px">くわしい<span>説明</span></h2>`+sheet(ans,words,false);view("v-r");
+  const rh=$("#resBody .res-head");if(rh)rh.remove();
+  const svgEl=$("#sheetOut svg");
+  $("#sheetPng").onclick=()=>sheetPng(svgEl,"ブランド人格診断_結果レポート.png").then(()=>toast("画像を保存しました"),()=>toast("画像にできませんでした。印刷・PDFをお試しください"));
+  $("#sheetPdf").onclick=()=>printSheet(svgEl);
   $("#ctaBox").innerHTML=CTA_URL?`<p style="margin:0 0 12px">顔が決まったら、次は、その顔でお客様との関係を育てる番です。ルーチェの「ファンシフト」でご案内しています。</p><a class="btn" href="${esc(CTA_URL)}" target="_blank" rel="noopener">ファンシフトのご案内を見る</a>`:`<p class="note" style="margin:0">3つの視点を重ねるご相談の窓口は、ただいま準備中です。</p>`;
   $("#codeCopy").onclick=()=>{const e=$("#codeText");e.focus();e.select();const d=()=>toast("コピーしました");if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(e.value).then(d,()=>{document.execCommand("copy");d();});else{document.execCommand("copy");d();}};
-  $("#doPrint").onclick=()=>window.print();
+  $("#doPrint").onclick=()=>printSheet(svgEl);
 }
 function init(){
   $("#gallery").innerHTML=TYPES.map((t,i)=>`<div class="tcard">${chara(i,"badge")}<div><b>${t.n}</b><small>${t.kw}</small></div></div>`).join("");
-  $("#sampleBox").innerHTML=sheet(SAMPLE.ans,SAMPLE.words,true);
+  $("#sampleBox").innerHTML=`<div class="sheetwrap">${reportSheet(ownerSheetData())}</div><p class="note center" style="margin-top:14px">この見本は、代表の西村が個人として、個人向けの8つの質問に答えた結果です。御社の診断では、12の質問と言葉選びから、会社としての顔を「いつもの顔＋添える顔」で見立て、同じ形のレポートを1枚お出しします。</p>`;
   /* 12体を輪に並べる飾り */
   $("#heroRing").innerHTML=TYPES.map((t,i)=>{const a=(-90+i*30)*Math.PI/180,x=50+Math.cos(a)*41,y=50+Math.sin(a)*41;return `<span style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${chara(i,"")}</span>`;}).join("");
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=start);$("#topStart").onclick=start;
