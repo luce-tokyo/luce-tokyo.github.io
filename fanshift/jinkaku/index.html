@@ -110,6 +110,11 @@ footer a{color:#CFE0FF}
 .fq small{display:block;color:var(--blue-deep);font-weight:700;font-size:14px}
 .fq b{display:block;font-size:19px;line-height:1.6;color:var(--navy);margin:2px 0}
 .fq p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.fqbox{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.fq .fqlabel{font-weight:700;color:var(--navy);margin:0 0 6px}
+.fqtext{font-family:inherit;font-size:15px;line-height:1.7;min-height:170px;resize:vertical;background:#fff}
+.fqhow{margin:12px 0 0;padding-left:1.4em;font-size:14px;color:var(--muted)}
+.fqhow li{margin:2px 0}
 .code{font-family:Consolas,monospace;font-size:13px;width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all;color:var(--ink);background:var(--pale2)}
 .center{text-align:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 22px;border-radius:999px;font-size:15px;display:none;z-index:60}
@@ -562,6 +567,7 @@ function enc(ans){return "BA12."+btoa(unescape(encodeURIComponent(JSON.stringify
 /* ---------- 結果シート ---------- */
 function sheet(ans,words,sample){
   const R=score(ans,words),T=TYPES[R.top],U=R.second>=0?TYPES[R.second]:null;
+  const aiLead=`当社のブランド人格は、いつもの顔が「${T.n}」（${T.kw}）${U?`、添える顔が「${U.n}」（${U.kw}）`:""}です。この顔を生かす方向で答えてください。\n\n`;
   const dist=R.rows.map(r=>{const cls=r.i===R.top?"top":r.i===R.second?"second":"";return `<div class="nm ${cls}">${TYPES[r.i].n}</div><div class="tr ${cls}"><i style="width:${Math.round(r.total/R.max*100)}%"></i></div><div class="v">${r.total}点</div>`;}).join("");
   const rule="同じ点数のときの並びは、質問で選んだ数、言葉で選んだ数、先に選んだ質問の早さ、タイプの並び順の順で決めています。";
   const near=R.nTop>1?`<p class="note">いちばん上の${R.nTop}つは同じ点数です。${rule}どれを主役にするかは、御社でお決めください。</p>`:(R.nSecond>1?`<p class="note">2番目は${R.nSecond}つが同じ点数です。${rule}添える顔は、御社の実感に近いものをお選びください。</p>`:"");
@@ -587,8 +593,8 @@ function sheet(ans,words,sample){
     <p class="note" style="margin:12px 0 0">語り口は出発点の例です。御社の商品名・事実・お客様の言葉に置き換えてお使いください。効き目や成果をうたう表現は、各法令に照らしてご確認ください。</p>
   </div>
   ${sample?"":`<div class="panel"><h3>この顔で考える<span>3つの問い</span></h3>
-    <p class="note" style="margin:0 0 6px">1回に1問だけ選び、60分で「次の一手」を1つ決めます。AIに相談するときは、文面をコピーして【 】の中を御社の内容に書き換えてお使いください。お客様のお名前や連絡先は、消してから貼ってください。</p>
-    ${FACEQ[R.top].map((q,k)=>`<div class="fq"><small>${q.role}｜使う場面：${esc(q.scene)}</small><b>${esc(q.q)}</b><p>${esc(q.why)}</p><button class="btn line small noprint" data-fq="${R.top},${k}">AIに渡す文面をコピーする</button></div>`).join("")}
+    <p class="note" style="margin:0 0 6px">1回に1問だけ選び、60分で「次の一手」を1つ決めます。AIに相談するときは、「AIに渡す文面を見る」を押してください。御社の顔を書き添えた依頼文が開きます。</p>
+    ${FACEQ[R.top].map((q,k)=>`<div class="fq"><small>${q.role}｜使う場面：${esc(q.scene)}</small><b>${esc(q.q)}</b><p>${esc(q.why)}</p><button class="btn line small noprint" data-fq="${k}" aria-expanded="false">AIに渡す文面を見る</button><div class="fqbox noprint" hidden><p class="fqlabel">この文面を、そのままAIに渡します</p><textarea class="code fqtext" readonly rows="7">${esc(aiLead+q.p)}</textarea><p style="margin:10px 0 0"><button class="btn small" data-fqc="${k}">この文面をコピーする</button></p><ol class="fqhow"><li>コピーして、ChatGPT・Claude・Geminiなど、お使いのAIの入力欄に貼ります。</li><li>【 】の中を、御社の内容に書き換えてから送ります。お客様のお名前や連絡先は、消してから貼ってください。</li><li>AIの答えはたたき台です。数字は元のデータで確かめ、最後は人が決めます。</li></ol></div></div>`).join("")}
     <p class="note" style="margin:12px 0 0">問いは、『スター戦略3日間集中講義』（ペリー・マーシャル／リチャード・コッチ）を読んで、ルーチェが現場向けに作ったものです。本の文章ではありません。顔への割り当ては、ルーチェの見立てです。</p>
   </div>`}
   ${U?`<div class="panel"><h3>添える顔：<span>${U.n}</span></h3>
@@ -713,7 +719,8 @@ function showResult(){
   $("#ctaBox").innerHTML=CTA_URL?`<p style="margin:0 0 12px">顔が決まったら、次は、その顔でお客様との関係を育てる番です。ルーチェの「ファンシフト」でご案内しています。</p><a class="btn" href="${esc(CTA_URL)}" target="_blank" rel="noopener">ファンシフトのご案内を見る</a>`:`<p class="note" style="margin:0">3つの視点を重ねるご相談の窓口は、ただいま準備中です。</p>`;
   $("#codeCopy").onclick=()=>{const e=$("#codeText");e.focus();e.select();const d=()=>toast("コピーしました");if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(e.value).then(d,()=>{document.execCommand("copy");d();});else{document.execCommand("copy");d();}};
   $("#doPrint").onclick=()=>printSheet(svgEl);
-  document.querySelectorAll("#resBody [data-fq]").forEach(b=>b.onclick=()=>{const[a,k]=b.dataset.fq.split(",");const t=document.createElement("textarea");t.value=FACEQ[+a][+k].p;t.style.cssText="position:fixed;left:-9999px";document.body.appendChild(t);t.select();const d=()=>{t.remove();toast("文面をコピーしました");};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(d,()=>{document.execCommand("copy");d();});else{document.execCommand("copy");d();}});
+  document.querySelectorAll("#resBody [data-fq]").forEach(b=>b.onclick=()=>{const box=b.nextElementSibling,open=box.hidden;box.hidden=!open;b.setAttribute("aria-expanded",open);b.textContent=open?"文面を閉じる":"AIに渡す文面を見る";});
+  document.querySelectorAll("#resBody [data-fqc]").forEach(b=>b.onclick=()=>{const t=b.closest(".fqbox").querySelector(".fqtext");t.focus();t.select();const d=()=>{toast("コピーしました。お使いのAIに貼ってください");b.textContent="コピーしました";setTimeout(()=>b.textContent="この文面をコピーする",2400);};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value).then(d,()=>{document.execCommand("copy");d();});else{document.execCommand("copy");d();}});
 }
 function init(){
   $("#gallery").innerHTML=TYPES.map((t,i)=>`<div class="tcard">${chara(i,"badge")}<div><b>${t.n}</b><small>${t.kw}</small></div></div>`).join("");
