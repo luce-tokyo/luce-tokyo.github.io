@@ -93,8 +93,11 @@ p.s{margin:0 0 24px;color:var(--muted)}
 .steps div b{display:block;color:var(--navy);font-size:18px;margin-bottom:4px}
 .steps div i{font-style:normal;display:inline-block;background:var(--blue);color:#fff;border-radius:999px;width:30px;height:30px;line-height:30px;text-align:center;font-weight:900;margin-bottom:8px}
 .steps div.now{background:#fff;border:2px solid var(--blue)}
-.faq dt{font-weight:900;color:var(--navy);margin-top:18px}
+.faq dt{font-weight:900;color:var(--navy);margin-top:22px;scroll-margin-top:84px}
 .faq dd{margin:4px 0 0;color:var(--ink)}
+.faq dd p{margin:0 0 8px}
+.faq dd ol{margin:6px 0 10px;padding-left:1.5em}
+.faq dd li{margin:4px 0}
 footer{background:var(--navy);color:#fff;padding:30px 0;font-size:13px}
 footer .foot{color:#BFD0EA;margin:12px 0 0;line-height:1.8}
 footer a{color:#CFE0FF}
@@ -236,7 +239,7 @@ footer a{color:#CFE0FF}
 
   <section class="blk white"><div class="wrap">
     <h2 class="t">顔は、<span>3つの視点</span>を重ねて決まります</h2>
-    <p class="s">この診断でわかるのは、1つめの「社内から見た顔」です。</p>
+    <p class="s">この診断でわかるのは、1つめの「社内から見た顔」です。2つめと3つめは、<a href="#faq-view2" style="color:var(--blue-deep);font-weight:700">株式会社ルーチェにお問い合わせください</a>。</p>
     <div class="steps">
       <div class="now"><i>1</i><b>社内から見た顔</b>経営者や社員が、いまの自社をどう見ているか。この診断でわかります。</div>
       <div><i>2</i><b>競合が空けている顔</b>競合がすでに取っている顔と、まだ誰も取っていない顔。</div>
@@ -250,6 +253,12 @@ footer a{color:#CFE0FF}
       <dt>費用はかかりますか。登録は必要ですか。</dt><dd>無料です。お名前やメールアドレスの登録も要りません。</dd>
       <dt>回答はどこかに送られますか。</dt><dd>送られません。採点はお使いの画面の中だけで行います。ページを閉じると回答は消えます。</dd>
       <dt>何人かで答えてもよいですか。</dt><dd>はい。経営者の方と社員の方でそれぞれ答えると、社内での見え方の違いがわかります。結果の画面に出る回答コードを控えておいてください。</dd>
+      <dt id="faq-view2">2つめの「競合が空けている顔」と、3つめの「お客様が感じている顔」は、どうすれば調べられますか。</dt>
+      <dd>
+        <p>この2つは、株式会社ルーチェにお問い合わせください。競合の見方と、お客様への聞き方で結果が変わるため、御社の状況をうかがったうえでご案内します。</p>
+        <p>下のボタンから、オンライン面談の日時を選んでお申し込みいただけます。面談の当日は、この診断の結果レポート（画像やPDF）か回答コードをお手元にご用意ください。話が早く進みます。</p>
+        <p style="margin:12px 0 0"><a class="btn line small" href="https://luce-tokyo.net/p/r/nNKnMFCJ" target="_blank" rel="noopener">株式会社ルーチェに問い合わせる</a>　<span class="note">オンライン面談の申込フォームが開きます</span></p>
+      </dd>
       <dt>結果は、会社の人格として確定ですか。</dt><dd>いいえ。社内から見た顔の見立てです。競合の顔とお客様の目を重ねたうえで、最後は経営者ご自身が決めるものです。</dd>
       <dt>12のタイプは、何にもとづいていますか。</dt><dd>スイスの精神科医ユングが唱えた「元型（アーキタイプ）」の考え方をもとに、のちの研究者が整理した12のアーキタイプ（マーク／ピアソン『The Hero and the Outlaw』2001年）を参考にしています。タイプの呼び名・キャラクター・質問・説明文は、この診断のために作成したものです。くわしくは「なぜ、会社の顔を12のタイプに分けるのか」をご覧ください。</dd>
     </dl>
@@ -683,6 +692,8 @@ function sheet(ans,words,sample){
       <div><i>2</i><b>競合が空けている顔</b>競合のLP・広告を、同じ12タイプで見ます。</div>
       <div><i>3</i><b>お客様が感じている顔</b>いまのお客様に、36の言葉から選んでいただきます。</div>
     </div>
+    <p class="center" style="margin:22px 0 0">2つめと3つめの視点は、株式会社ルーチェにお問い合わせください。オンライン面談の当日は、この結果レポートか回答コードをお手元にご用意ください。</p>
+    <p class="center" style="margin:10px 0 0"><a class="btn line small" href="https://luce-tokyo.net/p/r/nNKnMFCJ" target="_blank" rel="noopener">株式会社ルーチェに問い合わせる</a>　<span class="note">オンライン面談の申込フォームが開きます</span></p>
     <p class="center" style="margin:22px 0 0;font-weight:900;color:var(--navy)">会社の“顔”が決まると、LPも同梱物もメールも、同じ声で語りはじめます。</p>
     <div id="ctaBox" class="center" style="margin-top:14px"></div>
   </div>
